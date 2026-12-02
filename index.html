@@ -26,6 +26,11 @@
         Εμφάνιση %nk%
       </button>
 
+
+      <!-- Τρίτο κουμπί -->
+      <button id="loadDbBtn3" class="btn btn-primary btn-lg px-4">
+        Εμφάνιση order by username
+      </button>
       <div id="status" class="mt-3 text-danger fw-bold"></div>
 
       <div class="table-responsive mt-4" id="tableContainer">
@@ -124,6 +129,66 @@ document.getElementById('loadDbBtn2').addEventListener('click', async () => {
     const buffer = await response.arrayBuffer();
     const db = new SQL.Database(new Uint8Array(buffer));
     const results = db.exec("SELECT * FROM USERS WHERE username LIKE '%nk%'");
+
+    if (results.length === 0) {
+      statusDiv.textContent = "Άδειος πίνακας";
+      return;
+    }
+
+    // Δημιουργία επικεφαλίδων (id, username, email)
+    const columns = results[0].columns;
+    columns.forEach(col => {
+      const th = document.createElement('th');
+      th.textContent = col;
+      tableHeader.appendChild(th);
+    });
+
+    // Δημιουργία γραμμών δεδομένων
+    const values = results[0].values;
+    values.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tableBody.appendChild(tr);
+    });
+
+    statusDiv.textContent = "";
+
+  } catch (err) {
+    console.error(err);
+    statusDiv.textContent = "Σφάλμα: " + err.message;
+  }
+});
+
+
+// Κώδικας για το τρίτο κουμπί
+
+
+document.getElementById('loadDbBtn3').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('status');
+  const tableHeader = document.getElementById('tableHeader');
+  const tableBody = document.getElementById('tableBody');
+
+  statusDiv.textContent = "Φόρτωση βάσης...";
+  tableHeader.innerHTML = "";
+  tableBody.innerHTML = "";
+
+  try {
+    const SQL = await initSqlJs({
+      locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+    });
+
+    const response = await fetch('users.db');
+    if (!response.ok) {
+      throw new Error("Δεν βρέθηκε το αρχείο της βάσης (users.db)");
+    }
+
+    const buffer = await response.arrayBuffer();
+    const db = new SQL.Database(new Uint8Array(buffer));
+    const results = db.exec("SELECT * FROM USERS  ORDER BY username ASC");
 
     if (results.length === 0) {
       statusDiv.textContent = "Άδειος πίνακας";
