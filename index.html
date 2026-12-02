@@ -259,34 +259,50 @@ document.getElementById('searchBtn').addEventListener('click', async () => {
 
     const buffer = await response.arrayBuffer();
     const db = new SQL.Database(new Uint8Array(buffer));
-    const results = db.exec(`SELECT * FROM USERS  WHERE username LIKE '%${searchText}'`);
+    // Παλιό ευπαθή ερώτημα const results = db.exec(`SELECT * FROM USERS  WHERE username LIKE '%${searchText}'`);
+    const stmt = db.prepare("SELECT * FROM USERS  WHERE username LIKE ?");
+    stmt.bind([`%${searchText}'`]);
 
-    if (results.length === 0) {
-      statusDiv.textContent = "Άδειος πίνακας";
-      return;
-    }
 
-    // Δημιουργία επικεφαλίδων (id, username, email)
-    const columns = results[0].columns;
-    columns.forEach(col => {
-      const th = document.createElement('th');
-      th.textContent = col;
-      tableHeader.appendChild(th);
-    });
 
-    // Δημιουργία γραμμών δεδομένων
-    const values = results[0].values;
-    values.forEach(row => {
-      const tr = document.createElement('tr');
-      row.forEach(cell => {
-        const td = document.createElement('td');
-        td.textContent = cell;
-        tr.appendChild(td);
-      });
-      tableBody.appendChild(tr);
-    });
+    let foundRows = false;
+//Διάβασμα αποτελεσμάτων γραμμ΄ή γραμμή
+     while (stmt.step()) {
 
-    statusDiv.textContent = "";
+       if(!foundRows) {
+   stmt.getColumnNames().forEach (col => {
+
+     const th = document.createElement('th');
+     th.textContent = col ;
+     tableHeader.appendChild(th);
+   });
+
+         foundRows = true ;
+       }
+
+       const row = stmt.get();
+       const tr = document.createElement ('tr');
+       row.forEach(cell=> {
+         const td = document.createElement('td');
+         td.textContent = cell ;
+
+
+       });
+       tableBody.appendChild(tr);
+     }
+
+  stmt.free();
+
+  if(!foundRows) {
+
+    statusDiv.textContent ="Καμία εγγραφή";
+  }
+
+  else {
+
+    statusDiv.textContent =""; 
+  }
+
 
   } catch (err) {
     console.error(err);
