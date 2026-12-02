@@ -38,18 +38,15 @@
         <button id="searchBtn" class="btn btn-dark"> Αναζήτηση </button>
       </div>
 
-      <div class="d-flex justify-content-center gap-2 flex-wrap btn-sm"  >
+      <div class="d-flex justify-content-center gap-2 flex-wrap btn-sm">
         <button id="schemaBtn" class="btn btn-success btn-sm"> Πίνακας </button>
-
-       <button id="exportCsvBtn" class="btn btn-success btn-sm" > CSV εξαγωγή </button>
-       <button id="exportJsonBtn" class="btn btn-success btn-sm" > JSON εξαγωγή </button>
-
-
+        <button id="exportCsvBtn" class="btn btn-success btn-sm"> CSV εξαγωγή </button>
+        <button id="exportJsonBtn" class="btn btn-success btn-sm"> JSON εξαγωγή </button>
       </div>
 
       <div id="status" class="mt-3 text-danger fw-bold"></div>
 
-      <div id="rowCount" class="mt-2 small"> </div>
+      <div id="rowCount" class="mt-2 small"></div>
       <div class="table-responsive mt-4" id="tableContainer">
         <table class="table table-striped">
           <thead class="table-dark">
@@ -63,26 +60,32 @@
 </div>
 
 <script>
-
-
 let currentColumns = [];
 let currentValues = [];
 
-function updateExportState(columns,values) {
-currentColumns=columns;
-currentValues = values ;
+function updateExportState(columns, values) {
+  currentColumns = columns;
+  currentValues = values;
 
-const data1  = values.length ;
-document.getElementById('exportCsvBtn').disable = !data1 ;
-document.getElementById('exportJsonBtn').disable = !data1 ;
-//ternary operation
-document.getElementById('rowCount').textData = data1 ? ` ${values.length} εγγραφές` : "";
-
-
+  const data1 = values.length;
+  // ΔΙΟΡΘΩΣΗ 1: disabled (όχι disable) & textContent (όχι textData)
+  document.getElementById('exportCsvBtn').disabled = !data1;
+  document.getElementById('exportJsonBtn').disabled = !data1;
+  document.getElementById('rowCount').textContent = data1 ? `${values.length} εγγραφές` : "";
 }
 
+// Βοηθητική συνάρτηση για λήψη αρχείου
+function downloadFile(content, fileName, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
-updateExportState ([],[]);
+updateExportState([], []);
 
 // Κώδικας για το πρώτο κουμπί
 document.getElementById('loadDbBtn').addEventListener('click', async () => {
@@ -93,6 +96,7 @@ document.getElementById('loadDbBtn').addEventListener('click', async () => {
   statusDiv.textContent = "Φόρτωση βάσης...";
   tableHeader.innerHTML = "";
   tableBody.innerHTML = "";
+  updateExportState([], []);
 
   try {
     const SQL = await initSqlJs({
@@ -113,7 +117,6 @@ document.getElementById('loadDbBtn').addEventListener('click', async () => {
       return;
     }
 
-    // Δημιουργία επικεφαλίδων (id, username, email)
     const columns = results[0].columns;
     columns.forEach(col => {
       const th = document.createElement('th');
@@ -121,7 +124,6 @@ document.getElementById('loadDbBtn').addEventListener('click', async () => {
       tableHeader.appendChild(th);
     });
 
-    // Δημιουργία γραμμών δεδομένων
     const values = results[0].values;
     values.forEach(row => {
       const tr = document.createElement('tr');
@@ -134,10 +136,8 @@ document.getElementById('loadDbBtn').addEventListener('click', async () => {
     });
 
     statusDiv.textContent = "";
-
-    updateExportState ([],[]);
-
-
+    // ΔΙΟΡΘΩΣΗ 2: Περνάμε columns και values αντί για ([], [])
+    updateExportState(columns, values);
 
   } catch (err) {
     console.error(err);
@@ -154,8 +154,7 @@ document.getElementById('loadDbBtn2').addEventListener('click', async () => {
   statusDiv.textContent = "Φόρτωση βάσης...";
   tableHeader.innerHTML = "";
   tableBody.innerHTML = "";
-  updateExportState ([],[]);
-
+  updateExportState([], []);
 
   try {
     const SQL = await initSqlJs({
@@ -176,7 +175,6 @@ document.getElementById('loadDbBtn2').addEventListener('click', async () => {
       return;
     }
 
-    // Δημιουργία επικεφαλίδων (id, username, email)
     const columns = results[0].columns;
     columns.forEach(col => {
       const th = document.createElement('th');
@@ -184,7 +182,6 @@ document.getElementById('loadDbBtn2').addEventListener('click', async () => {
       tableHeader.appendChild(th);
     });
 
-    // Δημιουργία γραμμών δεδομένων
     const values = results[0].values;
     values.forEach(row => {
       const tr = document.createElement('tr');
@@ -197,7 +194,7 @@ document.getElementById('loadDbBtn2').addEventListener('click', async () => {
     });
 
     statusDiv.textContent = "";
-    updateExportState ([],[]);
+    updateExportState(columns, values);
 
   } catch (err) {
     console.error(err);
@@ -214,8 +211,7 @@ document.getElementById('loadDbBtn3').addEventListener('click', async () => {
   statusDiv.textContent = "Φόρτωση βάσης...";
   tableHeader.innerHTML = "";
   tableBody.innerHTML = "";
-  updateExportState ([],[]);
-
+  updateExportState([], []);
 
   try {
     const SQL = await initSqlJs({
@@ -236,7 +232,6 @@ document.getElementById('loadDbBtn3').addEventListener('click', async () => {
       return;
     }
 
-    // Δημιουργία επικεφαλίδων (id, username, email)
     const columns = results[0].columns;
     columns.forEach(col => {
       const th = document.createElement('th');
@@ -244,7 +239,6 @@ document.getElementById('loadDbBtn3').addEventListener('click', async () => {
       tableHeader.appendChild(th);
     });
 
-    // Δημιουργία γραμμών δεδομένων
     const values = results[0].values;
     values.forEach(row => {
       const tr = document.createElement('tr');
@@ -257,8 +251,7 @@ document.getElementById('loadDbBtn3').addEventListener('click', async () => {
     });
 
     statusDiv.textContent = "";
-    updateExportState ([],[]);
-
+    updateExportState(columns, values);
 
   } catch (err) {
     console.error(err);
@@ -266,7 +259,7 @@ document.getElementById('loadDbBtn3').addEventListener('click', async () => {
   }
 });
 
-// Κώδικας για το τέταρτο κουμπί (Διορθωμένο)
+// Κώδικας για το τέταρτο κουμπί (Αναζήτηση)
 document.getElementById('searchBtn').addEventListener('click', async () => {
   const statusDiv = document.getElementById('status');
   const tableHeader = document.getElementById('tableHeader');
@@ -282,8 +275,7 @@ document.getElementById('searchBtn').addEventListener('click', async () => {
   statusDiv.textContent = "Αναζήτηση...";
   tableHeader.innerHTML = "";
   tableBody.innerHTML = "";
-  updateExportState ([],[]);
-
+  updateExportState([], []);
 
   try {
     const SQL = await initSqlJs({
@@ -298,7 +290,6 @@ document.getElementById('searchBtn').addEventListener('click', async () => {
     const buffer = await response.arrayBuffer();
     const db = new SQL.Database(new Uint8Array(buffer));
 
-    // Ασφαλής εκτέλεση με παραμέτρους (Prepared Statement) και % μπρος-πίσω
     const stmt = db.prepare("SELECT * FROM users WHERE username LIKE ?");
     stmt.bind([`%${searchText}%`]);
 
@@ -314,14 +305,12 @@ document.getElementById('searchBtn').addEventListener('click', async () => {
       return;
     }
 
-    // Δημιουργία επικεφαλίδων (id, username, email)
     columns.forEach(col => {
       const th = document.createElement('th');
       th.textContent = col;
       tableHeader.appendChild(th);
     });
 
-    // Δημιουργία γραμμών δεδομένων
     values.forEach(row => {
       const tr = document.createElement('tr');
       row.forEach(cell => {
@@ -333,13 +322,101 @@ document.getElementById('searchBtn').addEventListener('click', async () => {
     });
 
     statusDiv.textContent = "";
-    updateExportState ([],[]);
-
+    updateExportState(columns, values);
 
   } catch (err) {
     console.error(err);
     statusDiv.textContent = "Σφάλμα: " + err.message;
   }
+});
+
+// Κώδικας για το κουμπί "Πίνακας" (Δομή / Schema)
+document.getElementById('schemaBtn').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('status');
+  const tableHeader = document.getElementById('tableHeader');
+  const tableBody = document.getElementById('tableBody');
+
+  statusDiv.textContent = "Φόρτωση δομής πίνακα...";
+  tableHeader.innerHTML = "";
+  tableBody.innerHTML = "";
+  updateExportState([], []);
+
+  try {
+    const SQL = await initSqlJs({
+      locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+    });
+
+    const response = await fetch('users.db');
+    if (!response.ok) {
+      throw new Error("Δεν βρέθηκε το αρχείο της βάσης (users.db)");
+    }
+
+    const buffer = await response.arrayBuffer();
+    const db = new SQL.Database(new Uint8Array(buffer));
+    const results = db.exec("PRAGMA table_info(users)");
+
+    if (results.length === 0) {
+      statusDiv.textContent = "Δεν βρέθηκε δομή πίνακα";
+      return;
+    }
+
+    const columns = results[0].columns;
+    columns.forEach(col => {
+      const th = document.createElement('th');
+      th.textContent = col;
+      tableHeader.appendChild(th);
+    });
+
+    const values = results[0].values;
+    values.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tableBody.appendChild(tr);
+    });
+
+    statusDiv.textContent = "";
+    updateExportState(columns, values);
+
+  } catch (err) {
+    console.error(err);
+    statusDiv.textContent = "Σφάλμα: " + err.message;
+  }
+});
+
+// ΔΙΟΡΘΩΣΗ 3: Κώδικας εξαγωγής σε CSV
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  if (currentValues.length === 0) return;
+
+  const csvRows = [
+    currentColumns.join(','),
+    ...currentValues.map(row =>
+      row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+    )
+  ];
+
+  // Προσθήκη \uFEFF (BOM) για να διαβάζει σωστά τα ελληνικά το Excel
+  const csvContent = "\uFEFF" + csvRows.join('\n');
+  downloadFile(csvContent, 'users_export.csv', 'text/csv;charset=utf-8;');
+});
+
+// ΔΙΟΡΘΩΣΗ 3: Κώδικας εξαγωγής σε JSON
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  if (currentValues.length === 0) return;
+
+  const jsonData = currentValues.map(row => {
+    const obj = {};
+    currentColumns.forEach((col, index) => {
+      obj[col] = row[index];
+    });
+    return obj;
+  });
+
+  const jsonContent = JSON.stringify(jsonData, null, 2);
+  downloadFile(jsonContent, 'users_export.json', 'application/json');
 });
 </script>
 
