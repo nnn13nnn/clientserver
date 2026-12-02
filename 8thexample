@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Side Server</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+  <!-- Φόρτωση της βιβλιοθήκης sql.js για την εκτέλεση SQLite σε WebAssembly -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+</head>
+<body class="bg-light p-4">
+
+<div class="container">
+  <div class="card shadow-sm">
+    <div class="card-body text-center">
+      <h3 class="card-title mb-3">Database</h3>
+      <p>Click το κουμπί</p>
+      <!-- Πρώτο κουμπί -->
+      <button id="loadDbBtn" class="btn btn-primary btn-lg px-4">
+        Εμφάνιση βάσης
+      </button>
+
+      <!-- Δε΄ύτερο κουμπί -->
+      <button id="loadDbBtn2" class="btn btn-primary btn-lg px-4">
+        Εμφάνιση %nk%
+      </button>
+
+
+      <!-- Τρίτο κουμπί -->
+      <button id="loadDbBtn3" class="btn btn-primary btn-lg px-4">
+        DELETE user 1
+      </button>
+      <div id="status" class="mt-3 text-danger fw-bold"></div>
+
+      <div class="table-responsive mt-4" id="tableContainer">
+        <table class="table table-striped">
+          <thead class="table-dark">
+            <tr id="tableHeader"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div> <!-- Τέλος πίνακα -->
+    </div> <!-- Τέλος div εσωτερικού κάρτας -->
+  </div> <!-- Τέλος div κάρτας -->
+</div>
+
+<script>
+
+// Κώδικας για το πρώτο κουμπί
+document.getElementById('loadDbBtn').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('status');
+  const tableHeader = document.getElementById('tableHeader');
+  const tableBody = document.getElementById('tableBody');
+
+  statusDiv.textContent = "Φόρτωση βάσης...";
+  tableHeader.innerHTML = "";
+  tableBody.innerHTML = "";
+
+  try {
+    const SQL = await initSqlJs({
+      locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+    });
+
+    const response = await fetch('users.db');
+    if (!response.ok) {
+      throw new Error("Δεν βρέθηκε το αρχείο της βάσης (users.db)");
+    }
+
+    const buffer = await response.arrayBuffer();
+    const db = new SQL.Database(new Uint8Array(buffer));
+    const results = db.exec("SELECT * FROM users");
+
+    if (results.length === 0) {
+      statusDiv.textContent = "Άδειος πίνακας";
+      return;
+    }
+
+    // Δημιουργία επικεφαλίδων (id, username, email)
+    const columns = results[0].columns;
+    columns.forEach(col => {
+      const th = document.createElement('th');
+      th.textContent = col;
+      tableHeader.appendChild(th);
+    });
+
+    // Δημιουργία γραμμών δεδομένων
+    const values = results[0].values;
+    values.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tableBody.appendChild(tr);
+    });
+
+    statusDiv.textContent = "";
+
+  } catch (err) {
+    console.error(err);
+    statusDiv.textContent = "Σφάλμα: " + err.message;
+  }
+});
+
+// Κώδικας για το δεύτερο κουμπί
+
+
+document.getElementById('loadDbBtn2').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('status');
+  const tableHeader = document.getElementById('tableHeader');
+  const tableBody = document.getElementById('tableBody');
+
+  statusDiv.textContent = "Φόρτωση βάσης...";
+  tableHeader.innerHTML = "";
+  tableBody.innerHTML = "";
+
+  try {
+    const SQL = await initSqlJs({
+      locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+    });
+
+    const response = await fetch('users.db');
+    if (!response.ok) {
+      throw new Error("Δεν βρέθηκε το αρχείο της βάσης (users.db)");
+    }
+
+    const buffer = await response.arrayBuffer();
+    const db = new SQL.Database(new Uint8Array(buffer));
+    const results = db.exec("SELECT * FROM USERS WHERE username LIKE '%nk%'");
+
+    if (results.length === 0) {
+      statusDiv.textContent = "Άδειος πίνακας";
+      return;
+    }
+
+    // Δημιουργία επικεφαλίδων (id, username, email)
+    const columns = results[0].columns;
+    columns.forEach(col => {
+      const th = document.createElement('th');
+      th.textContent = col;
+      tableHeader.appendChild(th);
+    });
+
+    // Δημιουργία γραμμών δεδομένων
+    const values = results[0].values;
+    values.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tableBody.appendChild(tr);
+    });
+
+    statusDiv.textContent = "";
+
+  } catch (err) {
+    console.error(err);
+    statusDiv.textContent = "Σφάλμα: " + err.message;
+  }
+});
+
+
+// Κώδικας για το τρίτο κουμπί
+
+
+document.getElementById('loadDbBtn3').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('status');
+  const tableHeader = document.getElementById('tableHeader');
+  const tableBody = document.getElementById('tableBody');
+
+  statusDiv.textContent = "Φόρτωση βάσης...";
+  tableHeader.innerHTML = "";
+  tableBody.innerHTML = "";
+
+  try {
+    const SQL = await initSqlJs({
+      locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+    });
+
+    const response = await fetch('users.db');
+    if (!response.ok) {
+      throw new Error("Δεν βρέθηκε το αρχείο της βάσης (users.db)");
+    }
+
+    const buffer = await response.arrayBuffer();
+    const db = new SQL.Database(new Uint8Array(buffer));
+    const results = db.exec("DELETE FROM users WHERE id = 1");
+
+    if (results.length === 0) {
+      statusDiv.textContent = "Άδειος πίνακας";
+      return;
+    }
+
+    // Δημιουργία επικεφαλίδων (id, username, email)
+    const columns = results[0].columns;
+    columns.forEach(col => {
+      const th = document.createElement('th');
+      th.textContent = col;
+      tableHeader.appendChild(th);
+    });
+
+    // Δημιουργία γραμμών δεδομένων
+    const values = results[0].values;
+    values.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tableBody.appendChild(tr);
+    });
+
+    statusDiv.textContent = "";
+
+  } catch (err) {
+    console.error(err);
+    statusDiv.textContent = "Σφάλμα: " + err.message;
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+</body>
+</html>
